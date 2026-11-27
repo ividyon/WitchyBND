@@ -1132,10 +1132,10 @@ namespace WitchyFormats
 
             for (int i = 0; i < Rows.Count; i++)
             {
-                string rowName = Rows[i].Name ?? string.Empty;
-
-                stringOffsetDictionary.TryGetValue(rowName, out long nameOffset);
-                if (nameOffset == 0)
+                string? rowName = Rows[i].Name;
+                long nameOffset = 0;
+                // Absent names have no string-table entry.
+                if (rowName != null && !stringOffsetDictionary.TryGetValue(rowName, out nameOffset))
                 {
                     nameOffset = bw.Position;
                     if (Format2E.HasFlag(FormatFlags2.UnicodeRowNames))

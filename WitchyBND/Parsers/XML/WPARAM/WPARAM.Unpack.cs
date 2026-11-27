@@ -255,11 +255,12 @@ The error was:
             var rowXml = new XElement("row");
             rowsXml.Add(rowXml);
             rowXml.Add(new XAttribute("id", row.ID.ToString()));
-            if (!string.IsNullOrEmpty(row.Name))
+            // An explicitly empty string has a name offset and must round-trip.
+            if (row.Name != null)
             {
                 rowXml.Add(new XAttribute("name", row.Name));
             }
-            else if (!string.IsNullOrEmpty(row.ParamdexName))
+            if (!string.IsNullOrEmpty(row.ParamdexName))
             {
                 rowXml.Add(new XAttribute("paramdexName", row.ParamdexName));
             }
