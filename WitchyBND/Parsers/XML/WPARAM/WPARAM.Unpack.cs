@@ -35,8 +35,9 @@ public partial class WPARAM
         string? paramTypeToParamdef = param.ParamType;
         string paramName = OSPath.GetFileNameWithoutExtension(srcPath);
 
-        // Fixed cell style for now.
+        // CSV rows must retain every column because their values are positional.
         CellStyle cellStyle = Configuration.Active.ParamCellStyle;
+        bool omitDefaultCells = Configuration.ParamDefaultValues && cellStyle != CellStyle.CSV;
 
         if (game == WBUtil.GameType.AC6)
         {
@@ -242,7 +243,7 @@ The error was:
             if (Configuration.ParamDefaultValues && defaultValues.TryGetValue(fieldName, out var value))
             {
                 fieldXml.Add(new XAttribute("defaultValue", value.Key));
-                if (defaultValuesAboveThreshold.TryGetValue(fieldName, out _))
+                if (omitDefaultCells && defaultValuesAboveThreshold.ContainsKey(fieldName))
                     fieldXml.Add(new XAttribute("defaultThreshold", true.ToString()));
             }
         }
@@ -271,9 +272,11 @@ The error was:
                     string fieldName = fieldPair.Key;
                     string value = fieldPair.Value;
 
-                    var hasDefaultValueAboveThreshold =
-                        defaultValuesAboveThreshold.TryGetValue(fieldName, out var defValuePair);
-                    if (!(hasDefaultValueAboveThreshold && defValuePair.Key == value))
+                    // Omit a value only when the manifest stores a usable default for it.
+                    bool usesStoredDefault = omitDefaultCells &&
+                        defaultValuesAboveThreshold.TryGetValue(fieldName, out var defValuePair) &&
+                        defValuePair.Key == value;
+                    if (!usesStoredDefault)
                     {
                         switch (cellStyle)
                         {
